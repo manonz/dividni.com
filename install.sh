@@ -2,19 +2,52 @@
 set -e
 
 INSTALL_DIR="$HOME/Dividni"
-ZIP_URL="https://dividni.com/latest"
-TMP_ZIP="/tmp/dividni_latest.zip"
+LATEST_URL="https://dividni.com/latest"
+TMP_DIR=$(mktemp -d)
+TMP_RESP="$TMP_DIR/latest_response"
+TMP_ZIP="$TMP_DIR/Dividni_latest.zip"
+TMP_STAGE="$TMP_DIR/stage"
 
-echo "Downloading latest Dividni..."
-curl -fsSL "$ZIP_URL" -o "$TMP_ZIP"
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
+echo "Resolving latest Dividni release..."
+CONTENT_TYPE=$(curl -fsSL -D - "$LATEST_URL" -o "$TMP_RESP" | grep -i "^content-type:" | tail -n 1 | tr -d '\r')
+
+if echo "$CONTENT_TYPE" | grep -qi "text/html"; then
+    # Extract target URL from <meta http-equiv="refresh"> or href/location .zip link
+    ZIP_URL=$(grep -oiE 'url=[^"'\''>[:space:]]+' "$TMP_RESP" | head -n 1 | cut -d'=' -f2-)
+    if [ -z "$ZIP_URL" ]; then
+        ZIP_URL=$(grep -oiE 'https?://[^"'\''>[:space:]]+\.zip' "$TMP_RESP" | head -n 1)
+    fi
+
+    if [ -z "$ZIP_URL" ]; then
+        echo "Error: Could not resolve the ZIP download URL from $LATEST_URL." >&2
+        exit 1
+    fi
+
+    if [[ "$ZIP_URL" == /* ]]; then
+        ZIP_URL="https://dividni.com$ZIP_URL"
+    fi
+
+    echo "Downloading from $ZIP_URL..."
+    curl -fsSL "$ZIP_URL" -o "$TMP_ZIP"
+else
+    mv "$TMP_RESP" "$TMP_ZIP"
+fi
 
 echo "Extracting to $INSTALL_DIR..."
-mkdir -p "$INSTALL_DIR"
-unzip -oq "$TMP_ZIP" -d "$INSTALL_DIR"
-rm -f "$TMP_ZIP"
+mkdir -p "$TMP_STAGE"
+unzip -oq "$TMP_ZIP" -d "$TMP_STAGE"
 
-# Create extensionless wrapper commands for every app
+mkdir -p "$INSTALL_DIR"
+cp -rf "$TMP_STAGE"/. "$INSTALL_DIR"/
+
+# Create extensionless wrapper commands for every app (any .dll with a matching .runtimeconfig.json)
 for RUNTIME_CFG in "$INSTALL_DIR"/*.runtimeconfig.json; do
+    [ -e "$RUNTIME_CFG" ] || continue
     APP_NAME=$(basename "$RUNTIME_CFG" .runtimeconfig.json)
     WRAPPER="$INSTALL_DIR/$APP_NAME"
     cat <<EOF > "$WRAPPER"
@@ -24,9 +57,9 @@ EOF
     chmod +x "$WRAPPER"
 done
 
-# Add ~/Dividni to PATH in ~/.zshrc and ~/.bashrc if not already present
+# Add ~/Dividni to PATH in ~/.bashrc and ~/.zshrc if not already present
 EXPORT_LINE='export PATH="$HOME/Dividni:$PATH"'
-for RC_FILE in "$HOME/.zshrc" "$HOME/.bashrc"; do
+for RC_FILE in "$HOME/.bashrc" "$HOME/.zshrc"; do
     if [ ! -f "$RC_FILE" ] && [ "$(basename "$RC_FILE")" = ".zshrc" ] && [ "$(uname)" = "Darwin" ]; then
         touch "$RC_FILE"
     fi
@@ -38,4 +71,4 @@ for RC_FILE in "$HOME/.zshrc" "$HOME/.bashrc"; do
 done
 
 echo ""
-echo "Dividni installed successfully! Restart your terminal (or run 'source ~/.zshrc'), then run commands like McqTestGen or CwGen directly."
+echo "Dividni installed successfully! Restart your terminal (or run 'source ~/.bashrc' / 'source ~/.zshrc'), then run commands like McqTestGen or CwGen directly."
