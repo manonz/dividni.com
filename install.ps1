@@ -1,12 +1,35 @@
 $ErrorActionPreference = "Stop"
 
 $InstallDir = Join-Path $env:USERPROFILE "Dividni"
-$ZipUrl     = "https://dividni.com/latest"
+$LatestUrl  = "https://dividni.com/latest"
 $TempZip    = Join-Path $env:TEMP "Dividni_latest.zip"
 $TempStage  = Join-Path $env:TEMP "Dividni_stage"
 
-Write-Host "Downloading latest Dividni..." -ForegroundColor Cyan
-Invoke-WebRequest -Uri $ZipUrl -OutFile $TempZip
+Write-Host "Resolving latest Dividni release..." -ForegroundColor Cyan
+$Response = Invoke-WebRequest -Uri $LatestUrl -UseBasicParsing
+
+if ($Response.Headers["Content-Type"] -match "text/html") {
+    # Extract target URL from <meta http-equiv="refresh"> or href/location link
+    if ($Response.Content -match 'url=([^"''>\s]+)') {
+        $ZipUrl = $Matches[1]
+    }
+    elseif ($Response.Content -match '(https?://[^"''>\s]+\.zip)') {
+        $ZipUrl = $Matches[1]
+    }
+    else {
+        throw "Could not resolve the ZIP download URL from $LatestUrl."
+    }
+
+    if ($ZipUrl.StartsWith("/")) {
+        $ZipUrl = "https://dividni.com$ZipUrl"
+    }
+
+    Write-Host "Downloading from $ZipUrl..." -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $ZipUrl -OutFile $TempZip
+}
+else {
+    [System.IO.File]::WriteAllBytes($TempZip, $Response.Content)
+}
 
 Write-Host "Extracting to $InstallDir..." -ForegroundColor Cyan
 if (Test-Path $TempStage) { Remove-Item $TempStage -Recurse -Force }
