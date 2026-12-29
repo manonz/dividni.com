@@ -4592,20 +4592,29 @@
    <div id="install" class="container">
       <h1>Installation</h1>
       <p>
-         Dividni can be installed on almost all platforms including Windows, MacOS and Linux.
-         The prerequisite is .NET (long term support).
-         Download and extract Dividni from this
-         <a href="https://dividni.com/latest">zip archive</a>.
-         The archive contains a set of commandline tools to create various individualized assessment types
-         (quizzes, printable multiple-choice examinations, tasksheets, and online assignments) as well as tools
-         to mark student submissions.
+         Dividni runs on Windows, macOS, and Linux, and requires the
+         <strong>.NET SDK (LTS)</strong>. The suite includes command-line tools for
+         creating and grading individualized quizzes, printed exams, tasksheets, and
+         online assignments.
       </p>
-         <h4>Additional Software</h4>
-         <p>
-            For production PDFs, we need an HTML to PDF converter such as: <a href="https://github.com/Sicos1977/ChromiumHtmlToPdf">ChromiumHtmlToPdf</a>, 
-            as a well as a tool to help combining PDF documents such as: <a href="https://www.pdflabs.com/tools/pdftk-server/">PdfTk Server</a>.
-         </p>
-         <hr />
+
+      <h4>Windows (PowerShell)</h4>
+      <pre><code>irm https://dividni.com/install.ps1 | iex</code></pre>
+
+      <h4>macOS &amp; Linux (Terminal)</h4>
+      <pre><code>curl -fsSL https://dividni.com/install.sh | bash</code></pre>
+      <p>
+         Restart your terminal once after installing on macOS or Linux. To update
+         Dividni on any platform, re-run the command above. You can also download the
+         <a href="https://dividni.com">latest ZIP archive</a> manually.
+      </p>
+
+      <h4>Additional Software</h4>
+      <p>
+         For production PDFs, install a PDF merger such as
+         <a href="https://pdflabs.com">PdfTk Server</a>.
+      </p>
+      <hr />
    </div>
 
    <div id="architecture" class="container">
