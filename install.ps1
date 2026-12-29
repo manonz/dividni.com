@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $InstallDir = Join-Path $env:USERPROFILE "Dividni"
-$ZipUrl     = "https://dividni.com"
+$ZipUrl     = "https://dividni.com/latest"
 $TempZip    = Join-Path $env:TEMP "Dividni_latest.zip"
 $TempStage  = Join-Path $env:TEMP "Dividni_stage"
 
