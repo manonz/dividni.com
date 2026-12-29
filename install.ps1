@@ -3,14 +3,20 @@ $ErrorActionPreference = "Stop"
 $InstallDir = Join-Path $env:USERPROFILE "Dividni"
 $ZipUrl     = "https://dividni.com/latest"
 $TempZip    = Join-Path $env:TEMP "Dividni_latest.zip"
+$TempStage  = Join-Path $env:TEMP "Dividni_stage"
 
 Write-Host "Downloading latest Dividni..." -ForegroundColor Cyan
 Invoke-WebRequest -Uri $ZipUrl -OutFile $TempZip
 
 Write-Host "Extracting to $InstallDir..." -ForegroundColor Cyan
+if (Test-Path $TempStage) { Remove-Item $TempStage -Recurse -Force }
+Expand-Archive -Path $TempZip -DestinationPath $TempStage -Force
+
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Expand-Archive -Path $TempZip -DestinationPath $InstallDir -Force
+Copy-Item -Path "$TempStage\*" -Destination $InstallDir -Recurse -Force
+
 Remove-Item $TempZip -Force
+Remove-Item $TempStage -Recurse -Force
 
 # Add %USERPROFILE%\Dividni to User PATH if not already present
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
