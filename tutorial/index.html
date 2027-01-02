@@ -82,43 +82,27 @@
          </ul>
          Then type:
          <code>dotnet --version</code>.<br />
-         If installation succeeded, a version number such as <code>10.0.201</code> will be displayed.
+         If installation succeeded, a version number such as <code>10.0.405</code> will be displayed.
       </li>
    </ol>
 
    <h3>Installing the Dividni Framework</h3>
 
-   <ol>
-      <li>
-         Download the latest <a href="https://dividni.com/latest">Dividni</a> framework.
-      </li>
-      <li>
-         Unzip the contents into a convenient location:
-         <ul>
-            <li>Windows: for example <code>C:\Dividni</code></li>
-            <li>macOS/Linux: for example <code>~/Dividni</code></li>
-         </ul>
-      </li>
-      <li>
-         (Windows only) Add the Dividni folder to your system PATH:
-         <ul>
-            <li>
-               Search for <em>Advanced system settings</em> →
-               “Environment Variables…” → edit “Path” → click “New” →
-               enter <code>C:\Dividni</code> → confirm with <code>OK</code>.
-            </li>
-         </ul>
-      </li>
-      <li>
-         Verify installation by running:<br /><br />
-         <code>dotnet ~/Dividni/McqTestGen.dll -version</code> (macOS/Linux)<br />
-         <code>dotnet C:\Dividni\McqTestGen.dll -version</code> (Windows)<br /><br />
-         On Windows (once PATH is set):<br />
-         <code>McqTestGen.exe -version</code><br /><br />
-         A successful installation prints something similar to:
-         <code>McqTestGen version 26.05.15</code>.
-      </li>
-   </ol>
+   <h4>Windows (PowerShell)</h4>
+   <pre><code>irm https://dividni.com/install.ps1 | iex</code></pre>
+
+   <h4>macOS &amp; Linux (Terminal)</h4>
+   <pre><code>curl -fsSL https://dividni.com/install.sh | bash</code></pre>
+   <p>
+         Restart your terminal once after installing on macOS or Linux. To update
+         Dividni on any platform, re-run the command above. You can also download the
+         <a href="https://dividni.com/latest/">latest ZIP archive</a> manually.
+   </p>
+   <p>
+         Verify installation by running:<br /><br /><code>McqTestGen -version</code><br />
+         A successful installation prints something similar to: <code>McqTestGen version 26.12.30</code>. 
+   </p>
+
 
    <hr />
 
@@ -279,55 +263,17 @@
    
    <p>
       To administer exams, the generated HTML exam scripts must be printed. 
-      Tools such as <a href="https://github.com/Sicos1977/ChromiumHtmlToPdf">ChromiumHtmlToPdf</a> 
+      Html2Pdf command-line application, part of the Dividni Framework,
       can batch-convert HTML files to PDF format, automating and streamlining large-scale printing workflows.
    </p>
    
-   <p>
-      Below is a sample PowerShell script for batch-converting HTML exam scripts
-      using <a href="https://github.com/Sicos1977/ChromiumHtmlToPdf">ChromiumHtmlToPdf</a>.
-   </p>
-   <div style="border: 1px solid black; margin: 0.1em 1em 1em 1em; padding: 1em;">
-      <pre>
-param(
-   [string]$Course
-)
-
-Get-ChildItem -Path . -Filter "*.html" | Where-Object { $_.Name -match '^[0-9]' } |
-Foreach-Object {
-   $html = $_.BaseName + '.html'
-   $pdf = $_.BaseName + '.pdf'
-   $log = $_.BaseName + '.log'
-   $ver = $_.BaseName
-   
-   $arguments = @(
-      '--display-headerfooter'
-      '--header-left', 'Version [doctitle]'
-      '--header-right', $Course
-      '--footer-center', 'Page [page] of [topage]'
-      '--browser', 'edge'
-      '--margin-top', '0.6'
-      '--margin-bottom', '0.6'
-      '--paper-format', 'A4'
-      '--input', $html
-      '--output', $pdf
-      '--logfile', $log
-   )
-
-   Write-Output "Generating $pdf"
-   &"C:\ChromiumHtmlToPdf\ChromiumHtmlToPdfConsole.exe"  @arguments
-}
-      </pre>
-   </div>
-
    <h2>Grading</h2>
 
    <p>
       This is a two-step process: (1) processing the OMR sheets collected from students
       to obtain their responses, and (2) using the answer keys to mark those responses.
-      The first step is carried out via the
-      online <a href="https://dividni.online/OmrProcessor/">OMR processor</a>, and the
-      second via the online <a href="https://dividni.online/McqGrader/">grader tool</a>.
+      The OMR processor and the grading tool, McqGrader, are available within the Dividni
+      Framework.
    </p>
 
 </body>
